@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flappy Bird 可爱版 - CookieAnn</title>
+<style>
+  body {
+    margin: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: linear-gradient(to bottom, #ffe6f2, #fff0f6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    overflow: hidden;
+  }
+  canvas {
+    border: 4px solid #ff99cc;
+    border-radius: 12px;
+    background: linear-gradient(to bottom, #fff0f6, #ffd6e8);
+    display: block;
+  }
+  #score {
+    position: absolute;
+    top: 10px;
+    font-size: 24px;
+    font-weight: bold;
+    color: #ff3385;
+  }
+</style>
+</head>
+<body>
+<canvas id="game" width="400" height="600"></canvas>
+<div id="score">分数：0</div>
+
+<script>
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+const W = canvas.width;
+const H = canvas.height;
+
+// 小鸟
+const bird = {
+    x: 80,
+    y: H/2,
+    r: 18,
+    dy: 0,
+    gravity: 0.5,
+    jump: -8
+};
+
+// 管道
+const pipes = [];
+const pipeWidth = 60;
+let pipeGap = 160;
+let pipeSpeed = 2;
+let frameCount = 0;
+
+// 分数
+let score = 0;
+const scoreDiv = document.getElementById('score');
+
+// 游戏状态
+let gameOver = false;
+
+// 输入控制
+document.addEventListener('keydown', e=>{
+    if(e.key===' ' || e.key==='ArrowUp'){
+        bird.dy = bird.jump;
+        if(gameOver) resetGame();
+    }
+});
+document.addEventListener('mousedown', ()=>{
+    bird.dy = bird.jump;
+    if(gameOver) resetGame();
+});
+
+// 创建管道
+function createPipe(){
+    const topHeight = Math.random() * (H - pipeGap - 100) + 50;
+    pipes.push({
+        x: W,
+        top: topHeight,
+        bottom: H - topHeight - pipeGap
+    });
+}
+
+// 检测碰撞
+function checkCollision(pipe){
